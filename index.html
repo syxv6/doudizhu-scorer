@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>王刘棒斗地主计分器 v3.0</title>
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --bg: #f1f5f9;
+      }
+      body {
+        font-family: -apple-system, system-ui, sans-serif;
+        background: var(--bg);
+        padding: 20px;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      /* 主容器：左右排列 */
+      .container {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        max-width: 900px;
+        flex-wrap: wrap;
+      }
+
+      /* 左侧卡片：操作区 */
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        flex: 1;
+        min-width: 320px;
+        box-sizing: border-box;
+      }
+
+      /* 右侧卡片：历史记录 */
+      .history-card {
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        max-height: 600px;
+      }
+
+      h2 {
+        text-align: center;
+        margin-top: 0;
+        color: #1e293b;
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      /* 计分板 */
+      .score-board {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 25px;
+        background: #eef2ff;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #e0e7ff;
+      }
+      .player {
+        text-align: center;
+        flex: 1;
+      }
+      .player-name {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 5px;
+      }
+      .score {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--primary);
+      }
+
+      /* 按钮和输入样式 */
+      .label-title {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #475569;
+        font-size: 14px;
+      }
+      .btn-group {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .option-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        color: #64748b;
+        transition: 0.2s;
+        outline: none;
+      }
+      .option-btn.active {
+        border-color: var(--primary);
+        background: #f5f3ff;
+        color: var(--primary);
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 16px;
+        text-align: center;
+      }
+
+      .btn-submit {
+        background: var(--primary);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 16px;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 12px;
+      }
+      .btn-submit:active {
+        transform: scale(0.96);
+      }
+      .btn-reset {
+        background: transparent;
+        color: #94a3b8;
+        border: none;
+        width: 100%;
+        font-size: 12px;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      /* 历史表格滚动区 */
+      .history-list {
+        overflow-y: auto;
+        flex-grow: 1;
+        margin-top: 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: white;
+        color: #94a3b8;
+        font-weight: normal;
+        text-align: left;
+        padding: 8px;
+        border-bottom: 2px solid #f1f5f9;
+      }
+      td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #f8fafc;
+        color: #475569;
+      }
+
+      /* 移动端适配 */
+      @media (max-width: 650px) {
+        .container {
+          flex-direction: column;
+          align-items: center;
+        }
+        .history-card {
+          width: 100%;
+          max-width: 400px;
+          max-height: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h2>🃏 王·刘·棒 计分</h2>
+
+        <div class="score-board">
+          <div class="player">
+            <div class="player-name">王</div>
+            <div id="score-王" class="score">0</div>
+          </div>
+          <div class="player">
+            <div class="player-name">刘</div>
+            <div id="score-刘" class="score">0</div>
+          </div>
+          <div class="player">
+            <div class="player-name">棒</div>
+            <div id="score-棒" class="score">0</div>
+          </div>
+        </div>
+
+        <span class="label-title">地主</span>
+        <div class="btn-group" id="landlord-group">
+          <button class="option-btn active" onclick="setLandlord('王')">王</button>
+          <button class="option-btn" onclick="setLandlord('刘')">刘</button>
+          <button class="option-btn" onclick="setLandlord('棒')">棒</button>
+        </div>
+
+        <span class="label-title">结果</span>
+        <div class="btn-group" id="result-group">
+          <button class="option-btn active" onclick="setResult('win')">地主赢</button>
+          <button class="option-btn" onclick="setResult('lose')">地主输</button>
+        </div>
+
+        <div class="input-row">
+          <div style="flex: 1">
+            <span class="label-title">基础分</span>
+            <input type="number" id="base" value="1" inputmode="numeric" />
+          </div>
+          <div style="flex: 1">
+            <span class="label-title">炸弹数</span>
+            <input type="number" id="bombs" value="0" inputmode="numeric" />
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="calculate()">确认结算</button>
+        <button class="btn-reset" onclick="resetScores()">重置分数</button>
+      </div>
+
+      <div class="history-card">
+        <span class="label-title">📋 对局历史记录</span>
+        <div class="history-list">
+          <table>
+            <thead>
+              <tr>
+                <th>地主</th>
+                <th>倍数</th>
+                <th>结果</th>
+                <th>得分</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentLandlord = '王';
+      let currentWin = true;
+      let scores = JSON.parse(localStorage.getItem('scores_v3')) || { 王: 0, 刘: 0, 棒: 0 };
+
+      function updateDisplay() {
+        for (let p in scores) {
+          document.getElementById(`score-${p}`).innerText = scores[p];
+        }
+        localStorage.setItem('scores_v3', JSON.stringify(scores));
+      }
+
+      function setLandlord(name) {
+        currentLandlord = name;
+        const btns = document.querySelectorAll('#landlord-group .option-btn');
+        btns.forEach((b) => b.classList.toggle('active', b.innerText === name));
+      }
+
+      function setResult(status) {
+        currentWin = status === 'win';
+        const btns = document.querySelectorAll('#result-group .option-btn');
+        btns.forEach((b) => {
+          const isWinBtn = b.innerText === '地主赢';
+          b.classList.toggle('active', isWinBtn === currentWin);
+        });
+      }
+
+      function calculate() {
+        const base = parseInt(document.getElementById('base').value) || 0;
+        const bombs = parseInt(document.getElementById('bombs').value) || 0;
+        const multiplier = Math.pow(2, bombs);
+        const roundScore = base * multiplier;
+
+        const players = ['王', '刘', '棒'];
+        players.forEach((p) => {
+          if (p === currentLandlord) {
+            scores[p] += currentWin ? roundScore * 2 : -(roundScore * 2);
+          } else {
+            scores[p] += currentWin ? -roundScore : roundScore;
+          }
+        });
+
+        updateDisplay();
+        logHistory(currentLandlord, multiplier, currentWin, roundScore);
+      }
+
+      function logHistory(ld, mult, win, score) {
+        const tbody = document.getElementById('history-body');
+        const row = tbody.insertRow(0);
+        const total = win ? score * 2 : -(score * 2);
+        row.innerHTML = `
+            <td>${ld}</td>
+            <td>${mult}倍</td>
+            <td style="color:${win ? '#10b981' : '#ef4444'}">${win ? '赢' : '输'}</td>
+            <td><b>${total > 0 ? '+' : ''}${total}</b></td>
+        `;
+      }
+
+      function resetScores() {
+        if (confirm('确定清空吗？')) {
+          scores = { 王: 0, 刘: 0, 棒: 0 };
+          document.getElementById('history-body').innerHTML = '';
+          updateDisplay();
+        }
+      }
+
+      updateDisplay();
+    </script>
+  </body>
+</html>
